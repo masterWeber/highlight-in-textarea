@@ -209,7 +209,15 @@ HighlightInTextarea.prototype = {
     let ranges = [];
     let match;
     while (match = regex.exec(input), match !== null) {
-      ranges.push([match.index, match.index + match[0].length]);
+      // add groups support with d flag
+      // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/hasIndices
+      if (match.hasOwnProperty('indices')) {
+        for (let i = 1; i < match.indices.length; i++) {
+          ranges.push([match.indices[i][0], match.indices[i][1]]);
+        }
+      } else {
+        ranges.push([match.index, match.index + match[0].length]);
+      }
       if (!regex.global) {
         // non-global regexes do not increase lastIndex, causing an infinite loop,
         // but we can just break manually after the first match
